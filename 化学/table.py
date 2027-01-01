@@ -13,7 +13,7 @@ PATTERN = re.compile(
     r"""(?P<NUMBER>\d+\S+\s)
     | (?P<DOUBLE_PIPE>\|\|)
     | (?P<PIPE>\|)
-    | (?P<BLANK>\[(?:\d+(?:\.\d+)?[A-Za-z%]+)?\])
+    | (?P<BLANK>\[.*?\])
     | (?P<TEXT>[^|\[\]\s]+)
     """,
     re.VERBOSE,
