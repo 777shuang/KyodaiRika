@@ -1,6 +1,6 @@
 #import "preamble.typ": *
 
-#show: apply-style
+#show: apply-style.with(year: 2025)
 
 #let answer-grid(
   cols: 12,

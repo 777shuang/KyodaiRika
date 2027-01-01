@@ -1,6 +1,6 @@
 #import "preamble.typ": *
 
-#show: apply-style
+#show: apply-style.with(year: 2026)
 
 #gen_page(1)[
   #問[問1]
