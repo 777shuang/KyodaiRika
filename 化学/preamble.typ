@@ -1,16 +1,6 @@
 #import "@preview/pyrunner:0.3.0" as py
-
-#let kanji-spread(width, str) = {
-  let chars = str.clusters()
-  box(width: width)[
-    #for (i, char) in chars.enumerate() {
-      char
-      if i < chars.len() - 1 {
-        h(1fr)
-      }
-    }
-  ]
-}
+#import "utils.typ": kanji-spread
+#import "titlepage.typ": titlepage
 
 #let serif = "Hiragino Mincho ProN"
 #let sans = "Hiragino Sans"
@@ -24,7 +14,9 @@
   scope: (stroke_default: stroke_default, stroke_thin: stroke_thin, ..scope),
 ))
 
-#let apply-style(body) = {
+#let apply-style(body, year: 2000) = {
+  titlepage(year)
+
   set text(font: sans, lang: "ja", weight: 400, size: 16.5pt)
 
   set page(
@@ -47,12 +39,9 @@
   linebreak()
 }
 
-#let gen_page_called = state("gen_page_called", false)
 #let gen_page(title, body) = {
-  context {
-    gen_page_called.update(true)
-    if gen_page_called.get() { pagebreak() }
-  }
+  pagebreak()
+
   set page(
     header: align(center)[
       #text(font: serif, lang: "ja", size: 17pt)[#kanji-spread(9em, "解答用")]
