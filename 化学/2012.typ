@@ -22,7 +22,7 @@
   #解答欄("35% 4em []")
 
   #問[問6]
-  #解答欄("100% auto []`#answer-grid(cols: 10, rows: 5)`")
+  #解答欄("100% auto []`#answer-grid(chars: 50)`")
 ]
 
 // 化学問題 II

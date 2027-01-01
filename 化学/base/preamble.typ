@@ -8,14 +8,12 @@
 #let stroke_thin = 0.5pt
 #let stroke_default = 1.3pt
 #let answer-grid(
-  cols,
-  chars,
+  cols: 10,
+  chars: 50,
   outer-stroke: stroke_default,
   inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
   answers: (),
 ) = {
-  assert(cols > 0, message: "cols must be a positive integer")
-  assert(chars > 0, message: "chars must be a positive integer")
   assert(answers.len() <= chars, message: "answers cannot contain more entries than chars")
 
   let rows = calc.ceil(chars / cols)
