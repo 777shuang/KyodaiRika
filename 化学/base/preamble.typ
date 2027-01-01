@@ -17,36 +17,36 @@
   assert(answers.len() <= chars, message: "answers cannot contain more entries than chars")
 
   let rows = calc.ceil(chars / cols)
+  let last-col = calc.rem(chars - 1, cols)
+  let cells = range(chars).map(i => {
+    let text = if i < answers.len() {
+      answers.at(i)
+    } else {
+      ""
+    }
+    align(center + horizon, text)
+  })
+
   block(breakable: false)[
     #layout(size => {
       let cell-size = size.width / cols
-      stack(
-        spacing: 0pt,
-        ..range(rows).map(y => {
-          let count = calc.min(cols, chars - y * cols)
-          let cells = range(count).map(i => {
-            let index = y * cols + i
-            let content = if index < answers.len() {
-              answers.at(index)
-            } else {
-              ""
-            }
-            align(center + horizon, content)
-          })
-          table(
-            columns: (cell-size,) * count,
-            rows: (cell-size,),
-            inset: 0pt,
-            align: center + horizon,
-            stroke: (x, row) => (
-              left: if x == 0 { outer-stroke } else { inner-stroke },
-              right: if x == count - 1 { outer-stroke } else { inner-stroke },
-              top: if y == 0 { outer-stroke } else { inner-stroke },
-              bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
-            ),
-            ..cells,
-          )
-        }),
+
+      table(
+        columns: (cell-size,) * cols,
+        rows: (cell-size,) * rows,
+        inset: 0pt,
+        align: center + horizon,
+        stroke: (x, y) => (
+          left: if x == 0 { outer-stroke } else { inner-stroke },
+          right: if x == cols - 1 or (y == rows - 1 and x == last-col) {
+            outer-stroke
+          } else {
+            inner-stroke
+          },
+          top: if y == 0 { outer-stroke } else { inner-stroke },
+          bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
+        ),
+        ..cells,
       )
     })
   ]
