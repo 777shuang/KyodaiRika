@@ -10,12 +10,11 @@ class Token:
 
 
 PATTERN = re.compile(
-    r"""(?P<NUMBER>\d+[^,\s]+\s)
-    | (?P<DOUBLE_PIPE>\|\|)
+    r"""(?P<DOUBLE_PIPE>\|\|)
     | (?P<PIPE>\|)
     | (?P<COMMA>,)
     | (?P<BLANK>\[.*?\])
-    | (?P<TEXT>[^|,\[\]{}\s]+)
+    | (?P<TEXT>(?:`.*?`|[^|,\[\]{}\s]+))
     """,
     re.VERBOSE,
 )
@@ -31,7 +30,7 @@ def read_group(source: str, start: int) -> tuple[str, int]:
             depth -= 1
 
             if depth == 0:
-                return source[start + 1:pos], pos + 1
+                return source[start + 1 : pos], pos + 1
 
     raise SyntaxError("Unclosed '{'")
 
@@ -89,8 +88,8 @@ def split_tokens(tokens: list[Token]) -> list[list[Token]]:
 
 class Stroke(StrEnum):
     NONE = "none"
-    THIN = "0.5pt"
-    DEFAULT = "1.3pt"
+    THIN = "stroke_thin"
+    DEFAULT = "stroke_default"
 
 
 @dataclass
@@ -114,20 +113,28 @@ class Cell:
                 strokes.append(f"{name}: {value}")
 
         stroke = f"stroke: ({", ".join(strokes)})" if len(strokes) > 0 else ""
-        return f"table.cell({stroke})[{self.label}]"
+        return f"table.cell(inset: 0pt,{stroke})[{self.label}]"
 
 
 class Table:
     def __init__(self, tokens: list[Token]):
         self.cells: list[Cell] = []
-        self.width = ""
-        self.height = ""
+
+        if tokens[0].type != "TEXT" or tokens[1].type != "TEXT":
+            raise SyntaxError(
+                "DSLは`解答欄1行分の横幅 解答欄1行分の縦幅 解答欄の設定`のように記述しなければなりません"
+            )
+        self.width = tokens[0].value
+        self.height = tokens[1].value
+        tokens = tokens[2:]
 
         i = 0
         while i < len(tokens):
             token = tokens[i]
             match token.type:
                 case "TEXT":
+                    if m := re.match(r"`(.*)`", token.value):
+                        token.value = m.group(1)
                     self.cells.append(Cell(token.value, "3em"))
                 case "GROUP":
                     self.cells.append(Cell(f"#{wrapper(token.value)}", "1fr"))
@@ -144,14 +151,11 @@ class Table:
                     assert m
                     cell = Cell("", m.group(1) or "1fr")
                     if i + 1 < len(tokens) and tokens[i + 1].type == "TEXT":
+                        if m := re.match(r"`(.*)`", tokens[i + 1].value):
+                            tokens[i + 1].value = m.group(1)
                         cell.label = tokens[i + 1].value
                         i += 1
                     self.cells.append(cell)
-                case "NUMBER":
-                    if not self.width:
-                        self.width = token.value.strip()
-                    elif not self.height:
-                        self.height = token.value.strip()
                 case _:
                     raise SyntaxError(f"Unexpected token: {token.type}")
 
@@ -160,8 +164,6 @@ class Table:
         if not self.cells:
             raise SyntaxError("Table has no cells")
 
-        if not self.height:
-            self.height = "5em"
         self.cells[-1].right = Stroke.DEFAULT
 
     def __str__(self):
@@ -172,7 +174,7 @@ class Table:
     align: horizon+center,
     {", ".join(map(str, self.cells))}
 )"""
-        if self.width:
+        if self.width != "100%":
             table = f"block(width: {self.width}, {table})"
 
         return table

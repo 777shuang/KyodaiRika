@@ -16,7 +16,13 @@
 #let sans = "Hiragino Sans"
 
 #let compiled = py.compile(read("table.py"))
-#let 解答欄(source) = box(eval(py.call(compiled, "wrapper", source), mode: "code"))
+#let stroke_thin = 0.5pt
+#let stroke_default = 1.3pt
+#let 解答欄(source, scope: (:)) = box(eval(
+  py.call(compiled, "wrapper", source),
+  mode: "code",
+  scope: (stroke_default: stroke_default, stroke_thin: stroke_thin, ..scope),
+))
 
 #let apply-style(body) = {
   set text(font: sans, lang: "ja", weight: 400, size: 16.5pt)
