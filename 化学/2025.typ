@@ -1,4 +1,4 @@
-#import "preamble.typ": *
+#import "base/preamble.typ": *
 
 #show: apply-style.with(year: 2025)
 
