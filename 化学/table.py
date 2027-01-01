@@ -85,7 +85,7 @@ class Table:
             token = tokens[i]
             match token.type:
                 case "TEXT":
-                    self.cells.append(Cell(token.value, f"""3em"""))
+                    self.cells.append(Cell(token.value, "3em"))
                 case "PIPE":
                     self.cells[-1].right = Stroke.THIN
                 case "DOUBLE_PIPE":
