@@ -13,11 +13,27 @@ PATTERN = re.compile(
     r"""(?P<NUMBER>\d+\S+\s)
     | (?P<DOUBLE_PIPE>\|\|)
     | (?P<PIPE>\|)
+    | (?P<COMMA>,)
     | (?P<BLANK>\[.*?\])
-    | (?P<TEXT>[^|\[\]\s]+)
+    | (?P<TEXT>[^|,\[\]{}\s]+)
     """,
     re.VERBOSE,
 )
+
+
+def read_group(source: str, start: int) -> tuple[str, int]:
+    depth = 0
+
+    for pos in range(start, len(source)):
+        if source[pos] == "{":
+            depth += 1
+        elif source[pos] == "}":
+            depth -= 1
+
+            if depth == 0:
+                return source[start + 1:pos], pos + 1
+
+    raise SyntaxError("Unclosed '{'")
 
 
 def tokenize(source: str) -> list[Token]:
@@ -28,6 +44,14 @@ def tokenize(source: str) -> list[Token]:
         if source[pos].isspace():
             pos += 1
             continue
+
+        if source[pos] == "{":
+            value, pos = read_group(source, pos)
+            tokens.append(Token("GROUP", value))
+            continue
+
+        if source[pos] == "}":
+            raise SyntaxError(f"Unexpected character at {pos}: '}}'")
 
         match = PATTERN.match(source, pos)
 
@@ -41,6 +65,26 @@ def tokenize(source: str) -> list[Token]:
         pos = match.end()
 
     return tokens
+
+
+def split_tokens(tokens: list[Token]) -> list[list[Token]]:
+    if not tokens:
+        raise SyntaxError("Empty table definition")
+
+    result = [[]]
+
+    for token in tokens:
+        if token.type == "COMMA":
+            if not result[-1]:
+                raise SyntaxError("Empty table definition before ','")
+            result.append([])
+        else:
+            result[-1].append(token)
+
+    if not result[-1]:
+        raise SyntaxError("Empty table definition after ','")
+
+    return result
 
 
 class Stroke(StrEnum):
@@ -74,21 +118,26 @@ class Cell:
 
 
 class Table:
-    def __init__(self, source: str):
+    def __init__(self, tokens: list[Token]):
         self.cells: list[Cell] = []
         self.width = ""
         self.height = ""
 
-        tokens = tokenize(source)
         i = 0
         while i < len(tokens):
             token = tokens[i]
             match token.type:
                 case "TEXT":
                     self.cells.append(Cell(token.value, "3em"))
+                case "GROUP":
+                    self.cells.append(Cell(f"#{wrapper(token.value)}", "1fr"))
                 case "PIPE":
+                    if not self.cells:
+                        raise SyntaxError("Unexpected '|'")
                     self.cells[-1].right = Stroke.THIN
                 case "DOUBLE_PIPE":
+                    if not self.cells:
+                        raise SyntaxError("Unexpected '||'")
                     self.cells[-1].right = Stroke.DEFAULT
                 case "BLANK":
                     m = re.match(r"\[(.*?)\]", token.value)
@@ -100,12 +149,16 @@ class Table:
                     self.cells.append(cell)
                 case "NUMBER":
                     if not self.width:
-                        self.width = token.value
+                        self.width = token.value.strip()
                     elif not self.height:
-                        self.height = token.value
+                        self.height = token.value.strip()
                 case _:
-                    pass
+                    raise SyntaxError(f"Unexpected token: {token.type}")
+
             i += 1
+
+        if not self.cells:
+            raise SyntaxError("Table has no cells")
 
         if not self.height:
             self.height = "5em"
@@ -125,8 +178,10 @@ class Table:
         return table
 
 
-def wrapper(sources: str):
-    tables = [str(Table(source)) for source in sources.split(",")]
+def wrapper(source: str):
+    parts = split_tokens(tokenize(source))
+    tables = [str(Table(part)) for part in parts]
+
     if len(tables) > 1:
         return f"""stack(
     dir: ttb,
