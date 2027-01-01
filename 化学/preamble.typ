@@ -5,13 +5,51 @@
 #let serif = "Hiragino Mincho ProN"
 #let sans = "Hiragino Sans"
 
-#let compiled = py.compile(read("table.py"))
 #let stroke_thin = 0.5pt
 #let stroke_default = 1.3pt
+#let answer-grid(
+  cols: 12,
+  rows: 6,
+  outer-stroke: stroke_default,
+  inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
+  answers: (),
+) = {
+  let total = cols * rows
+  let cells = range(total).map(i => {
+    let text = if i < answers.len() {
+      answers.at(i)
+    } else {
+      ""
+    }
+    align(center + horizon, text)
+  })
+
+  block(breakable: false)[
+    #layout(size => {
+      let cell-size = size.width / cols
+
+      table(
+        columns: (cell-size,) * cols,
+        rows: (cell-size,) * rows,
+        inset: 0pt,
+        align: center + horizon,
+        stroke: (x, y) => (
+          left: if x == 0 { outer-stroke } else { inner-stroke },
+          right: if x == cols - 1 { outer-stroke } else { inner-stroke },
+          top: if y == 0 { outer-stroke } else { inner-stroke },
+          bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
+        ),
+        ..cells,
+      )
+    })
+  ]
+}
+
+#let compiled = py.compile(read("table.py"))
 #let 解答欄(source, scope: (:)) = box(eval(
   py.call(compiled, "wrapper", source),
   mode: "code",
-  scope: (stroke_default: stroke_default, stroke_thin: stroke_thin, ..scope),
+  scope: (stroke_default: stroke_default, stroke_thin: stroke_thin, answer-grid: answer-grid, ..scope),
 ))
 
 #let apply-style(body, year: 2000) = {

@@ -2,44 +2,6 @@
 
 #show: apply-style.with(year: 2025)
 
-#let answer-grid(
-  cols: 12,
-  rows: 6,
-  outer-stroke: stroke_default,
-  inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
-  answers: (),
-) = {
-  let total = cols * rows
-  let cells = range(total).map(i => {
-    let text = if i < answers.len() {
-      answers.at(i)
-    } else {
-      ""
-    }
-    align(center + horizon, text)
-  })
-
-  block(breakable: false)[
-    #layout(size => {
-      let cell-size = size.width / cols
-
-      table(
-        columns: (cell-size,) * cols,
-        rows: (cell-size,) * rows,
-        inset: 0pt,
-        align: center + horizon,
-        stroke: (x, y) => (
-          left: if x == 0 { outer-stroke } else { inner-stroke },
-          right: if x == cols - 1 { outer-stroke } else { inner-stroke },
-          top: if y == 0 { outer-stroke } else { inner-stroke },
-          bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
-        ),
-        ..cells,
-      )
-    })
-  ]
-}
-
 #gen_page(1)[
   #問[問1]
   #解答欄("100% 4em （ⅰ）|[]||（ⅱ）|[]")
@@ -122,7 +84,7 @@
 
 #gen_page(3)[
   #問[問7]
-  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`", scope: (answer-grid: answer-grid))
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`")
 ]
 
 #gen_page(4)[
