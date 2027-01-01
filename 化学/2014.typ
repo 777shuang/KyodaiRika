@@ -79,13 +79,13 @@
 
 #gen_page(3)[
   #問[問8]
-  #解答欄("100% auto []`#answer-grid(cols: 10, rows: 3)`")
+  #解答欄("100% auto []`#answer-grid(cols: 10, chars: 30)`")
 
   #問[問9]
-  #解答欄("100% auto []`#answer-grid(cols: 10, rows: 1)`")
+  #解答欄("100% auto []`#answer-grid(cols: 10, chars: 10)`")
 
   #問[問10]
-  #解答欄("100% auto []`#answer-grid(cols: 10, rows: 4)`")
+  #解答欄("100% auto []`#answer-grid(cols: 10, chars: 40)`")
 ]
 
 // 化学問題 IV

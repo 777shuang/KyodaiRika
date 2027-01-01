@@ -8,14 +8,19 @@
 #let stroke_thin = 0.5pt
 #let stroke_default = 1.3pt
 #let answer-grid(
-  cols: 12,
-  rows: 6,
+  cols,
+  chars,
   outer-stroke: stroke_default,
   inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
   answers: (),
 ) = {
-  let total = cols * rows
-  let cells = range(total).map(i => {
+  assert(cols > 0, message: "cols must be a positive integer")
+  assert(chars > 0, message: "chars must be a positive integer")
+  assert(answers.len() <= chars, message: "answers cannot contain more entries than chars")
+
+  let rows = calc.ceil(chars / cols)
+  let last-col = calc.rem(chars - 1, cols)
+  let cells = range(chars).map(i => {
     let text = if i < answers.len() {
       answers.at(i)
     } else {
@@ -35,7 +40,11 @@
         align: center + horizon,
         stroke: (x, y) => (
           left: if x == 0 { outer-stroke } else { inner-stroke },
-          right: if x == cols - 1 { outer-stroke } else { inner-stroke },
+          right: if x == cols - 1 or (y == rows - 1 and x == last-col) {
+            outer-stroke
+          } else {
+            inner-stroke
+          },
           top: if y == 0 { outer-stroke } else { inner-stroke },
           bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
         ),

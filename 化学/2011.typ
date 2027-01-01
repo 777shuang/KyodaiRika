@@ -100,7 +100,7 @@
 
   #問[問6]
   #解答欄("50% 4em （i）|[]")
-  #解答欄("100% auto （ii）||[]`#answer-grid(cols: 10, rows: 4)`")
+  #解答欄("100% auto （ii）||[]`#answer-grid(cols: 10, chars: 35)`")
 
   #問[問7]
   #解答欄("50% 4em []")
