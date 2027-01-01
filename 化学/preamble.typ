@@ -30,7 +30,7 @@
     margin: (top: 2cm, left: 3cm, right: 3cm, bottom: 2cm),
   )
 
-  set par(spacing: 3em)
+  set par(spacing: 2.5em)
   show table: set block(above: 0pt)
 
   body
