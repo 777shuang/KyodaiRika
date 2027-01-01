@@ -13,7 +13,7 @@ PATTERN = re.compile(
     r"""(?P<NUMBER>\d+\S+\s)
     | (?P<DOUBLE_PIPE>\|\|)
     | (?P<PIPE>\|)
-    | (?P<BLANK>\[(\d+(\.\d+)?)?\])
+    | (?P<BLANK>\[(?:\d+(?:\.\d+)?[A-Za-z%]+)?\])
     | (?P<TEXT>[^|\[\]\s]+)
     """,
     re.VERBOSE,
@@ -79,7 +79,10 @@ class Table:
         self.width = ""
         self.height = ""
 
-        for token in tokenize(source):
+        tokens = tokenize(source)
+        i = 0
+        while i < len(tokens):
+            token = tokens[i]
             match token.type:
                 case "TEXT":
                     self.cells.append(Cell(token.value, f"""3em"""))
@@ -88,10 +91,13 @@ class Table:
                 case "DOUBLE_PIPE":
                     self.cells[-1].right = Stroke.DEFAULT
                 case "BLANK":
-                    m = re.match(r"\[(\d+)?\]", token.value)
+                    m = re.match(r"\[(.*?)\]", token.value)
                     assert m
-                    fr = f"{m.group(1) or "1"}fr"
-                    self.cells.append(Cell("", fr))
+                    cell = Cell("", m.group(1) or "1fr")
+                    if i + 1 < len(tokens) and tokens[i + 1].type == "TEXT":
+                        cell.label = tokens[i + 1].value
+                        i += 1
+                    self.cells.append(cell)
                 case "NUMBER":
                     if not self.width:
                         self.width = token.value
@@ -99,6 +105,7 @@ class Table:
                         self.height = token.value
                 case _:
                     pass
+            i += 1
 
         if not self.height:
             self.height = "5em"
