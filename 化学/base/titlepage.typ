@@ -1,4 +1,4 @@
-#import "base/utils.typ": wareki
+#import "utils.typ": wareki
 
 #let titlepage(year) = [
   // A4縦。各要素はページ左上を原点として絶対配置しています。
