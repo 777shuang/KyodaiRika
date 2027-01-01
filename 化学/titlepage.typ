@@ -44,7 +44,7 @@
   // ------------------------------------------------------------------
   #let date = datetime(year: year, month: 2, day: 1)
   #let date_wareki = wareki(date)
-  #let year_text = [〔#date_wareki.name.first()#date_wareki.year 前〕]
+  #let year_text = [〔#box[#date_wareki.name.first()]#box[#date_wareki.year]前〕]
   #put(32.5mm, 16.7mm, year_text, size: 14pt)
   #put(155.0mm, 16.7mm, year_text, size: 14pt)
 
