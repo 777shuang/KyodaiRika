@@ -14,8 +14,7 @@
   inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
   answers: (),
 ) = {
-  let total = cols * rows
-  let cells = range(total).map(i => {
+  let cells = range(chars).map(i => {
     let text = if i < answers.len() {
       answers.at(i)
     } else {
@@ -24,10 +23,12 @@
     align(center + horizon, text)
   })
 
-  block(breakable: false)[
-    #layout(size => {
-      let cell-size = size.width / cols
+  let rows = calc.ceil(chars / decimal(cols))
+  let last-row-cols = calc.rem(chars, cols)
+  block(breakable: false)[#layout(size => {
+    let cell-size = size.width / cols
 
+    if last-row-cols == 0 {
       table(
         columns: (cell-size,) * cols,
         rows: (cell-size,) * rows,
@@ -41,8 +42,53 @@
         ),
         ..cells,
       )
-    })
-  ]
+    } else {
+      let last-row-table = table(
+        columns: (cell-size,) * last-row-cols,
+        rows: (cell-size,),
+        inset: 0pt,
+        align: center + horizon,
+        stroke: (x, y) => (
+          left: if x == 0 { outer-stroke } else { inner-stroke },
+          right: if x == last-row-cols - 1 { outer-stroke } else { inner-stroke },
+          top: inner-stroke,
+          bottom: outer-stroke,
+        ),
+        ..cells.slice(chars - last-row-cols, chars),
+      )
+
+      stack(
+        dir: ttb,
+        spacing: 0pt,
+        align(left)[
+          #table(
+            columns: (cell-size,) * cols,
+            rows: (cell-size,) * (rows - 1),
+            inset: 0pt,
+            align: center + horizon,
+            stroke: (x, y) => (
+              left: if x == 0 { outer-stroke } else { inner-stroke },
+              right: (
+                if x == cols - 1 {
+                  outer-stroke
+                } else if y == rows - 2 and x == last-row-cols {
+                  outer-stroke
+                } else {
+                  inner-stroke
+                }
+              ),
+              top: if y == 0 { outer-stroke } else { inner-stroke },
+              bottom: (
+                if y == rows - 2 { if x >= last-row-cols { outer-stroke } else { inner-stroke } } else { inner-stroke }
+              ),
+            ),
+            ..cells.slice(0, chars - last-row-cols),
+          )
+          #last-row-table
+        ],
+      )
+    }
+  })]
 }
 
 #let compiled = py.compile(read("table.py"))
