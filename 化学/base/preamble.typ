@@ -53,6 +53,8 @@
 ))
 
 #let apply-style(body, year: 2000) = {
+  set document(date: none)
+
   titlepage(year)
 
   set text(font: sans, lang: "ja", weight: 400, size: 16.5pt)
