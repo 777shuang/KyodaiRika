@@ -10,7 +10,7 @@ class Token:
 
 
 PATTERN = re.compile(
-    r"""(?P<NUMBER>\d+\S+\s)
+    r"""(?P<NUMBER>\d+[^,\s]+\s)
     | (?P<DOUBLE_PIPE>\|\|)
     | (?P<PIPE>\|)
     | (?P<COMMA>,)
