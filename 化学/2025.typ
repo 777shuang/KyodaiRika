@@ -4,10 +4,9 @@
 
 #let answer-grid(
   cols: 12,
-  rows: 3,
-  cell-size: 1.15cm,
+  rows: 6,
   outer-stroke: stroke_default,
-  inner-stroke: (paint: black, thickness: 0.75pt, dash: "dashed"),
+  inner-stroke: (paint: black, thickness: stroke_thin, dash: "dashed"),
   answers: (),
 ) = {
   let total = cols * rows
@@ -21,19 +20,23 @@
   })
 
   block(breakable: false)[
-    #table(
-      columns: (cell-size,) * cols,
-      rows: (cell-size,) * rows,
-      inset: 0pt,
-      align: center + horizon,
-      stroke: (x, y) => (
-        left: if x == 0 { outer-stroke } else { inner-stroke },
-        right: if x == cols - 1 { outer-stroke } else { inner-stroke },
-        top: if y == 0 { outer-stroke } else { inner-stroke },
-        bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
-      ),
-      ..cells,
-    )
+    #layout(size => {
+      let cell-size = size.width / cols
+
+      table(
+        columns: (cell-size,) * cols,
+        rows: (cell-size,) * rows,
+        inset: 0pt,
+        align: center + horizon,
+        stroke: (x, y) => (
+          left: if x == 0 { outer-stroke } else { inner-stroke },
+          right: if x == cols - 1 { outer-stroke } else { inner-stroke },
+          top: if y == 0 { outer-stroke } else { inner-stroke },
+          bottom: if y == rows - 1 { outer-stroke } else { inner-stroke },
+        ),
+        ..cells,
+      )
+    })
   ]
 }
 
@@ -80,10 +83,74 @@
 
 #gen_page(2)[
   #問[問5]
-  #解答欄("100% 7em イ|[], 100% 7em ウ|[]")
+  #解答欄("100% 4.5em イ|[], 100% 4.5em ウ|[]")
 
   #問[問6]
-  #解答欄("100% auto （ⅰ）||{100% 4em エ|[], 100% 4em オ|[], 100% 4em カ|[]}")
+  #解答欄("100% auto （ⅰ）||{100% 3em エ|[], 100% 3em オ|[], 100% 3em カ|[]}")
 
-  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 6, cell-size: 1fr)`", scope: (answer-grid: answer-grid))
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 6)`", scope: (answer-grid: answer-grid))
+]
+
+#gen_page(2)[
+  #問[問7]
+  #解答欄("100% 80% []")
+]
+
+#gen_page(3)[
+  #問[問1]
+  #解答欄("100% 3em []")
+
+  #問[問2]
+  #解答欄("100% 3em []")
+]
+
+#gen_page(3)[
+  #問[問3]
+  #解答欄("80% 9em A|[], 80% 9em B|[], 80% 9em D|[]")
+
+  #問[問4]
+  #解答欄("100% 3em []")
+]
+
+#gen_page(3)[
+  #問[問5]
+  #解答欄("80% 9em E|[], 80% 9em H|[]")
+
+  #問[問6]
+  #解答欄("100% 9em []")
+]
+
+#gen_page(3)[
+  #問[問7]
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`", scope: (answer-grid: answer-grid))
+]
+
+#gen_page(4)[
+  #問[問1]
+  #解答欄("100% 9em []")
+
+  #問[問2]
+  #解答欄("100% 4em []")
+
+  #問[問3]
+  #解答欄("100% 13em []")
+]
+
+#gen_page(4)[
+  #問[問4]
+  #解答欄("100% 4em （ⅰ）|[]")
+
+  #問[問4]
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`", scope: (answer-grid: answer-grid))
+
+  #問[問5]
+  #解答欄("70% 12em []")
+]
+
+#gen_page(4)[
+  #問[問6]
+  #解答欄("100% 4em []")
+
+  #問[問7]
+  #解答欄("100% 4em []")
 ]
