@@ -50,7 +50,8 @@
   #問[問6]
   #解答欄("100% auto （ⅰ）||{100% 3em エ|[], 100% 3em オ|[], 100% 3em カ|[]}")
 
-  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 6)`", scope: (answer-grid: answer-grid))
+  // 外側のセルの中に複数段の解答欄を配置するケース
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 6)`")
 ]
 
 #gen_page(2)[
@@ -103,7 +104,7 @@
   #解答欄("100% 4em （ⅰ）|[]")
 
   #問[問4]
-  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`", scope: (answer-grid: answer-grid))
+  #解答欄("100% auto （ⅱ）||[]`#answer-grid(cols: 10, rows: 5)`")
 
   #問[問5]
   #解答欄("70% 12em []")
