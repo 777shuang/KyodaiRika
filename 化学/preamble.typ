@@ -41,7 +41,12 @@
   linebreak()
 }
 
+#let gen_page_called = state("gen_page_called", false)
 #let gen_page(title, body) = {
+  context {
+    gen_page_called.update(true)
+    if gen_page_called.get() { pagebreak() }
+  }
   set page(
     header: align(center)[
       #text(font: serif, lang: "ja", size: 17pt)[#kanji-spread(9em, "解答用")]
@@ -57,5 +62,4 @@
   set page(
     header: align(center)[#text(font: serif, lang: "ja", size: 17pt)[#kanji-spread(9em, "下書き用")]],
   )
-  pagebreak()
 }
